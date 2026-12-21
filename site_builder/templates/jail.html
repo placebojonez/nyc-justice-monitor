@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>NYC jail population</h1>
+{% if chart %}<div id="jail" class="chart"></div>
+<script>vegaEmbed("#jail", {{ chart|safe }}, {actions: false});</script>
+<p>Latest: {{ last.date }}. Median time in custody so far: {{ last.median_days_in_custody|round|int }} days. Held over a year: {{ last.held_over_1_year }}.</p>
+{% else %}<p>The jail archive has not produced data yet.</p>{% endif %}
+<p><em>Counts come from daily snapshots of the Department of Correction's public dataset. Sealed cases are excluded by DOC. A discharge can mean release, transfer to state prison or a sealed case.</em></p>
+{% endblock %}

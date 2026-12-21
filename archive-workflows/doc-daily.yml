@@ -1,0 +1,77 @@
+# Lives in the PRIVATE repo nyc-justice-archive at .github/workflows/doc-daily.yml
+name: DOC daily snapshot
+
+on:
+  schedule:
+    - cron: "17 13 * * *"   # 13:17 UTC = 8:17 a.m. EST / 9:17 a.m. EDT
+    - cron: "17 23 * * *"   # 23:17 UTC = 6:17 p.m. EST / 7:17 p.m. EDT
+  workflow_dispatch: {}      # adds a "Run workflow" button for manual runs
+
+permissions:
+  contents: write            # lets the job commit to THIS (archive) repo
+
+concurrency:
+  group: doc-daily           # never run two copies at once
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the archive (this repo)
+        uses: actions/checkout@v4
+
+      - name: Check out the public code repo
+        uses: actions/checkout@v4
+        with:
+          repository: YOUR-GITHUB-NAME/nyc-justice-monitor
+          path: site-repo
+          token: ${{ secrets.PUBLIC_REPO_TOKEN }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install packages
+        run: pip install -r site-repo/requirements.txt
+
+      - name: Save today's snapshot
+        env:
+          SOCRATA_APP_TOKEN: ${{ secrets.SOCRATA_APP_TOKEN }}
+          PYTHONPATH: site-repo
+        run: python -m pipeline.doc_snapshot
+
+      - name: Compute public jail metrics
+        env:
+          PYTHONPATH: site-repo
+        run: python -m pipeline.jail_metrics
+
+      - name: Commit the raw snapshot to the private archive
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/raw/doc_daily
+          if git diff --cached --quiet; then
+            echo "No new snapshot to commit."
+          else
+            git commit -m "DOC snapshot $(date -u +%F)"
+            git push
+          fi
+
+      - name: Publish aggregate metrics to the public repo
+        working-directory: site-repo
+        run: |
+          mkdir -p data/public
+          cp ../data/public/jail_daily.csv data/public/jail_daily.csv
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/public/jail_daily.csv
+          if git diff --cached --quiet; then
+            echo "Public metrics unchanged."
+          else
+            git commit -m "Jail metrics $(date -u +%F)"
+            git pull --rebase   # another job may have pushed meanwhile
+            git push
+          fi

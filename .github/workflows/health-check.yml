@@ -1,0 +1,33 @@
+# Lives in the PUBLIC repo at .github/workflows/health-check.yml
+name: Daily health check
+
+on:
+  schedule:
+    - cron: "41 15 * * *"   # 15:41 UTC = 10:41 a.m. EST / 11:41 a.m. EDT
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write              # lets the job open a GitHub issue (you get an email)
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Check data freshness
+        id: fresh
+        run: python -m pipeline.health_check
+      - name: Open an issue if anything is stale
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create \
+            --title "Health check failed $(date -u +%F)" \
+            --body "See the run log: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"

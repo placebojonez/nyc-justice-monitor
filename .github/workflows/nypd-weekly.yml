@@ -1,0 +1,70 @@
+# Lives in the PUBLIC repo nyc-justice-monitor at .github/workflows/nypd-weekly.yml
+name: NYPD weekly check
+
+on:
+  schedule:
+    - cron: "23 14 * * 1"   # Mondays 14:23 UTC = 9:23 a.m. EST / 10:23 a.m. EDT
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "normal, force (re-download), or historic (yearly rebuild)"
+        default: normal
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nypd
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300     # the yearly historic rebuild can take hours
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+
+      - name: Refresh NYPD counts
+        env:
+          SOCRATA_APP_TOKEN: ${{ secrets.SOCRATA_APP_TOKEN }}
+          MODE: ${{ inputs.mode || 'normal' }}
+        run: |
+          if [ "$MODE" = "historic" ]; then python -m pipeline.nypd_refresh --historic
+          elif [ "$MODE" = "force" ]; then python -m pipeline.nypd_refresh --force
+          else python -m pipeline.nypd_refresh; fi
+
+      - name: Build alerts
+        run: |
+          if [ -f data/public/precinct_quarter.csv ]; then python -m pipeline.alerts; fi
+
+      - name: Commit results
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p data/public data/points
+          git add data/public data/points
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "NYPD refresh $(date -u +%F)"
+            git pull --rebase   # the daily jail job may have pushed meanwhile
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    needs: refresh
+    if: needs.refresh.outputs.changed == 'true'
+    uses: ./.github/workflows/site.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>NYC Justice Data Monitor</h1>
+<p>Context for reporting on crime and jails in New York City, built only from public data.</p>
+{% if jail_last %}<p><strong>{{ "{:,}".format(jail_last.population|int) }}</strong> people were in NYC jails on {{ jail_last.date }}.</p>{% endif %}
+<h2>Latest change alerts</h2>
+{% if alerts %}<ul>{% for a in alerts %}<li>{{ a.sentence }}</li>{% endfor %}</ul>{% else %}<p>No significant changes this quarter.</p>{% endif %}
+<h2>Precinct briefs</h2>
+<p>{% for p in precincts %}<a href="precinct/{{ p }}.html">{{ p }}</a> {% endfor %}</p>
+{% endblock %}

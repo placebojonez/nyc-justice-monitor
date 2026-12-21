@@ -1,0 +1,4 @@
+-r requirements.txt
+geopandas>=1.0
+libpysal>=4.10
+esda>=2.6

@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% set root = "../" %}
+{% block title %}Precinct {{ precinct }} brief{% endblock %}
+{% block content %}
+<h1>Precinct {{ precinct }}</h1>
+<p>Latest complete quarter: {{ latest }}.
+{% if rate %}About {{ "{:,}".format(rate) }} reported crimes per 100,000 residents over the last four quarters ({{ "{:,}".format(residents) }} residents, 2020 Census).
+{% else %}Too few residents for a meaningful rate; see counts.{% endif %}</p>
+<div id="trend" class="chart"></div>
+<script>vegaEmbed("#trend", {{ chart|safe }}, {actions: false});</script>
+<h2>Most reported offenses, {{ latest }}</h2>
+<table><tr><th>Offense</th><th>Reports</th></tr>
+{% for r in top %}<tr><td>{{ r.offense|title }}</td><td>{{ r.count }}</td></tr>{% endfor %}</table>
+<p><em>Reported crimes are complaints filed with the NYPD. They are not convictions, and some crimes are never reported.</em></p>
+{% endblock %}

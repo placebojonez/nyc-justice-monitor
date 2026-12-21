@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Change alerts</h1>
+<p>Precinct and offense counts that moved more than normal variation explains (Poisson test, 5% false discovery rate, at least a 25% change). See Methods.</p>
+{% if alerts %}<table><tr><th>Alert</th><th>p-value</th></tr>
+{% for a in alerts %}<tr><td>{{ a.sentence }}</td><td>{{ "%.4f"|format(a.p_value) }}</td></tr>{% endfor %}</table>
+{% else %}<p>No significant changes this quarter.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}NYC Justice Data Monitor{% endblock %}</title>
+  <script src="https://cdn.jsdelivr.net/npm/vega@5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-lite@5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-embed@6"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 860px; margin: 0 auto; padding: 1rem; line-height: 1.5; }
+    nav a { margin-right: 1rem; } table { border-collapse: collapse; width: 100%; }
+    th, td { border-bottom: 1px solid #ddd; padding: .4rem; text-align: left; }
+    .chart { width: 100%; } footer { margin-top: 3rem; font-size: .85rem; color: #555; }
+  </style>
+</head>
+<body>
+  <nav><a href="{{ root|default('') }}index.html">Home</a><a href="{{ root|default('') }}alerts.html">Change alerts</a>
+       <a href="{{ root|default('') }}jail.html">Jail tracker</a><a href="{{ root|default('') }}methods.html">Methods</a>
+       <a href="{{ root|default('') }}downloads.html">Downloads</a></nav>
+  <main>{% block content %}{% endblock %}</main>
+  <footer>Sources: NYC Open Data (NYPD, NYC Department of Correction), U.S. Census Bureau.
+    Aggregate counts only; counts under 10 are hidden. Built {{ built }}.</footer>
+</body>
+</html>

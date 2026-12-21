@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Downloads</h1>
+<ul>{% for f in files %}<li><a href="data/{{ f }}">{{ f }}</a></li>{% endfor %}</ul>
+{% endblock %}
