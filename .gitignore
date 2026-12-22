@@ -231,4 +231,3 @@ data/raw/
 .venv/
 tmp/
 __pycache__/
-data/public/
