@@ -1,0 +1,2 @@
+date,population,admissions,discharges,readmissions,days_since_last_snapshot,flows_exact,median_days_in_custody,held_over_1_year
+2026-12-21,6473,,,,,False,151.0,1500
