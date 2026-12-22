@@ -227,3 +227,8 @@ tmp/
 _site/
 __pycache__/
 data/raw/
+.env
+.venv/
+tmp/
+__pycache__/
+data/public/
